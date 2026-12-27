@@ -5,18 +5,20 @@
   const journal = $('#journal'), reset = $('#reset'), nav = $('#nav');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const decks = [
-    {level:'☆', name:'開場', art:'sun'},
-    {level:'★', name:'日常', art:'crane'},
-    {level:'★★', name:'感受', art:'whale'},
-    {level:'★★★', name:'心裡話', art:'moon'}
+    {level:'I', art:'sun'},
+    {level:'II', art:'crane'},
+    {level:'III', art:'whale'},
+    {level:'IV', art:'moon'}
   ];
-  const storageKey = 'tell-me-more.v1';
+  const storageKey = 'amaibear.you-and-me.v2';
   const today = () => new Date().toLocaleDateString('sv-SE');
   const deckOf = level => decks.find(d=>d.level===level);
   const ruleOf = q => /^(每|大家|請大家|選一位)/u.test(q) ? '全部人一起回答' : '抽卡的人先答';
   let cards, deck, state, opener, retryAction, busy = false, current = null;
   let request, turn=0;
   const words = Intl.Segmenter && new Intl.Segmenter('zh-TW', {granularity:'word'});
+  // Keep short phrases together when the browser splits them into individual characters.
+  const phrases = /(一響起|一飄過來|一聊起來|貼圖|道別|抽卡人|在場的人|叫你|能舉個|選了哪家店|那次|幫什麼忙|哪件事|哪一點|再聚|說完|「被照亮」)/u;
 
   function restore() {
     let raw;
@@ -105,7 +107,7 @@
     const choice = document.createElement('button');
     choice.className = 'deck-choice '+d.art;
     choice.dataset.level = d.level;
-    choice.innerHTML = `<span>${d.level}</span>${d.name}`;
+    choice.textContent = d.level;
     choice.onclick = ()=>{if (!busy && deck!==d) select(d)};
     $('.choices').append(choice);
     d.choice = choice;
@@ -129,8 +131,13 @@
     expand.disabled = busy || current===null;
     $('#history').disabled = busy;
     const next = left ? null : nextDeck();
-    $('#status').textContent = left ? `${deck.name}　·　剩 ${left} 張，共 ${deck.ids.length} 張` :
-      (next ? '這疊聊完了，換一疊或重新洗牌' : '四疊都聊完了，謝謝你聽我說。');
+    const status = $('#status');
+    if (left) {
+      const label = document.createElement('span');
+      label.className = 'numerals';
+      label.textContent = deck.level;
+      status.replaceChildren(label,`　·　剩 ${left} 張，共 ${deck.ids.length} 張`);
+    } else status.textContent = next ? '這疊聊完了，換一疊或重新洗牌' : '四疊都聊完了，謝謝你聽我說。';
     $('#draw span').textContent = left ? (current===null?'抽一張':'下一張') : (next?'換一疊':'回首頁');
   }
   function face(id) {
@@ -140,14 +147,18 @@
     question.replaceChildren();
     // Preserve exact source text, but avoid cutting multi-character words between lines.
     if (words) {
-      for (const {segment} of words.segment(q)) {
+      const addWord = text => {
         const span = document.createElement('span');
-        span.textContent = segment;
+        span.textContent = text;
         question.append(span);
-      }
+      };
+      q.split(phrases).forEach((part,i)=>{
+        if (i%2) addWord(part);
+        else for (const {segment} of words.segment(part)) addWord(segment);
+      });
     } else question.textContent = q;
     question.className = q.length>24 ? 'long' : q.length<=14 ? 'short' : '';
-    $('#level').textContent = deck.name;
+    $('#level').textContent = deck.level;
     $('#rule').textContent = q ? ruleOf(q) : '';
     pack.classList.toggle('shown',!!q);
     paper.setAttribute('aria-hidden',String(!q));
@@ -225,7 +236,7 @@
     lock();
   }
   function askShuffle() {
-    $('#reset-text').textContent = `「${deck.name}」會從頭開始抽。其他牌疊的進度和今天聊過的紀錄都會保留。`;
+    $('#reset-text').textContent = `「${deck.level}」會從頭開始抽。其他牌疊的進度和今天聊過的紀錄都會保留。`;
     showModal(reset);
   }
   $('#shuffle').onclick = askShuffle;
@@ -272,7 +283,7 @@
       const info = deckOf(cards[id].level);
       item.className = 'history-item '+info.art;
       const name = document.createElement('small');
-      name.textContent = info.name+'　'+info.level;
+      name.textContent = info.level;
       btn.append(name,cards[id].q);
       btn.onclick = ()=>{journal.close();openPlay(info.level,id)};
       item.append(btn);

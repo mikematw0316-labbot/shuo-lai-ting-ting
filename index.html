@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#c7e0dd">
-  <title>說來聽聽｜Tell me more</title>
-  <meta name="description" content="有些話，從一張卡開始。四種深度、33 道提問，和朋友、伴侶、家人一起，好好聽彼此說話。">
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <title>百分之百的你與我｜100% You &amp; Me</title>
+  <meta name="description" content="「百分之百的你與我」有四疊聊天卡、100 道提問。和朋友、伴侶或家人抽一張，輪流說說自己的故事。">
+  <link rel="icon" href="assets/mark.svg?v=2" type="image/svg+xml">
   <link rel="preload" href="assets/cards.webp" as="image">
   <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -18,22 +18,21 @@
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="ico-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.6 8.8a9 9 0 1 1-.2 6M12 7v5l3.5 2"/></symbol>
     <symbol id="ico-next" viewBox="0 0 32 20"><path d="M1 10h29M22 2l8 8-8 8"/></symbol>
-    <symbol id="ico-cards" viewBox="0 0 28 28"><rect x="11.4" y="4.5" rx="2.3" width="13" height="19" transform="rotate(12 18 14)"/><path d="M6.6 22.6 2.2 7.8a2 2 0 0 1 1.4-2.5L10 3.4"/><path fill="currentColor" stroke="none" d="M19 9q-.4 4 3 5.6-4 .1-5 4.4.3-4-3-5.7 3.8-.1 5-4.3"/></symbol>
+    <symbol id="ico-cards" viewBox="0 0 28 28"><rect x="11.4" y="4.5" rx="2.3" width="13" height="19" transform="rotate(12 18 14)"/><path d="M6.6 22.6 2.2 7.8a2 2 0 0 1 1.4-2.5L10 3.4"/></symbol>
     <symbol id="ico-cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
     <symbol id="ico-shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.4 0 4-2 5.2-3.6M14 9.5C16 6.5 17 6 19 6h2M18 3l3 3-3 3"/></symbol>
     <symbol id="ico-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
     <symbol id="ico-reduce" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m-5 11v-5h5M9 20v-5H4"/></symbol>
-    <symbol id="ico-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.7 10 14 10.3 24 12 14 13.7 13.7 14 12 24 10.3 14 10 13.7 0 12 10 10.3 10.3 10 12 0Z"/></symbol>
     <symbol id="ico-talk" viewBox="0 0 24 24"><path d="M21 11c0 5-4 8-9 8a10 10 0 0 1-4-.7L3 20l1.5-4.6A7.1 7.1 0 0 1 3 11c0-4.7 4-8 9-8s9 3.3 9 8Z"/><path stroke-width="2.2" d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></symbol>
     <symbol id="ico-down" viewBox="0 0 24 24"><path d="m4 9 8 8 8-8"/></symbol>
   </svg>
   <main id="home">
     <section class="hero" id="top" aria-labelledby="title">
       <header class="topbar">
-        <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="44" height="44">說來聽聽</a>
+        <a class="brand" href="#top"><img src="assets/mark.svg?v=2" alt="" width="44" height="44">百分之百的你與我</a>
         <nav id="nav" aria-label="主要導覽">
           <a href="#about">關於這副卡</a>
-          <a href="#depths">四種深度</a>
+          <a href="#decks">選牌疊 <span class="numerals">I / II / III / IV</span></a>
           <a href="#how">玩法說明</a>
         </nav>
         <button class="history" data-history><svg class="ico"><use href="#ico-history"/></svg>今天聊過</button>
@@ -41,17 +40,14 @@
       </header>
       <div class="hero-main">
         <div class="intro">
-          <div class="signature" lang="en">Tell me more<svg class="ico"><use href="#ico-spark"/></svg></div>
-          <h1 id="title">說來聽聽</h1>
-          <p>有些話，從一張卡開始。</p>
+          <div class="signature" lang="en">100% You &amp; Me</div>
+          <h1 id="title">百分之百<span>的</span><span>你與我</span></h1>
+          <p>有些話，從一張卡開始</p>
         </div>
         <div class="stage" id="stage">
           <svg class="orbit" viewBox="0 0 800 680" fill="none" aria-hidden="true">
             <ellipse cx="400" cy="347" rx="403" ry="171" stroke="currentColor" transform="rotate(-24 400 347)"/>
             <path d="M170 557a365 280 -24 0 0 471-424" stroke="currentColor" stroke-dasharray="2 9"/>
-            <use href="#ico-spark" x="644" y="105" width="50" height="50"/><use href="#ico-spark" x="674" y="92" width="19" height="19"/>
-            <use href="#ico-spark" x="125" y="141" width="29" height="29"/><use href="#ico-spark" x="695" y="450" width="23" height="23"/>
-            <use href="#ico-spark" x="93" y="488" width="40" height="40"/><use href="#ico-spark" x="79" y="483" width="13" height="13"/>
           </svg>
           <div class="fan" id="fan" aria-hidden="true">
             <div class="fan-css">
@@ -78,33 +74,29 @@
       <img src="assets/friends.webp" width="768" height="512" loading="lazy" alt="海邊的朋友坐在野餐墊上，聽彼此說故事">
     </section>
 
-    <section id="depths" class="depths">
+    <section id="decks">
       <div class="wrap">
         <div class="eyebrow" lang="en">THE COLLECTION</div>
         <div class="collection-title">
-          <h2>四種深度，慢慢聊。</h2>
-          <p>共 33 道提問，選一疊適合此刻的卡。</p>
+          <h2>想從哪一疊聊起？</h2>
+          <p>每疊 25 題，共 100 題。點選牌背就能開始。</p>
         </div>
         <div class="collection">
-          <button data-play="☆">
+          <button data-play="I">
             <span class="print sun"></span>
-            <span class="name">開場 <small>☆</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
-            <span>同事破冰，從一張照片、一個小習慣聊起。</span>
+            <span class="name">I</span>
           </button>
-          <button data-play="★">
+          <button data-play="II">
             <span class="print crane"></span>
-            <span class="name">日常 <small>★</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
-            <span>朋友聚會，交換最近讓自己笑出來的小事。</span>
+            <span class="name">II</span>
           </button>
-          <button data-play="★★">
+          <button data-play="III">
             <span class="print whale"></span>
-            <span class="name">感受 <small>★★</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
-            <span>兩個人約會，說說被對方理解的那一刻。</span>
+            <span class="name">III</span>
           </button>
-          <button data-play="★★★">
+          <button data-play="IV">
             <span class="print moon"></span>
-            <span class="name">心裡話 <small>★★★</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
-            <span>和家人飯後坐一會兒，聽聽那些放在心裡的願望。</span>
+            <span class="name">IV</span>
           </button>
         </div>
       </div>
@@ -115,20 +107,24 @@
         <div class="eyebrow" lang="en">HOW TO PLAY</div>
         <h2>一張卡，一段對話。</h2>
         <ol>
-          <li><h3>選一疊</h3><p>看今天的心情，從喜歡的深度開始。</p></li>
-          <li><h3>抽一張</h3><p>抽卡的人先答。遇到「全部人一起回答」，就一起加入。</p></li>
+          <li><h3>選一疊</h3><p>從 <span class="numerals">I、II、III、IV</span> <span>任選一疊，</span>隨時都能換。</p></li>
+          <li><h3>抽一張</h3><p>抽卡的人先答。遇到<span>「全部人一起回答」</span>，就一起加入。</p></li>
           <li><h3>聽彼此說完</h3><p>其他人依序分享，讓每個人說完再換下一張。不想答也可以跳過。</p></li>
         </ol>
         <button class="primary" data-play><svg class="ico"><use href="#ico-cards"/></svg>開始抽卡<svg class="ico arrow"><use href="#ico-next"/></svg></button>
       </div>
-      <a class="back-top" href="#top" aria-label="回到頂端"><svg class="ico"><use href="#ico-down"/></svg></a>
+      <footer>
+        <a href="#top">百分之百的你與我</a>
+        <small lang="en">© 2026 AmaiBear Studio. All rights reserved.</small>
+        <a class="back-top" href="#top" aria-label="回到頂端"><svg class="ico"><use href="#ico-down"/></svg></a>
+      </footer>
     </section>
   </main>
 
   <section id="play" hidden aria-label="抽卡" role="dialog" aria-modal="true">
     <header class="topbar">
       <button id="leave"><svg class="ico arrow"><use href="#ico-next"/></svg>回首頁</button>
-      <div class="brand"><img src="assets/mark.svg" alt="" width="38" height="38">說來聽聽</div>
+      <div class="brand"><img src="assets/mark.svg?v=2" alt="" width="38" height="38">百分之百的你與我</div>
       <button id="history" class="history" data-history><svg class="ico"><use href="#ico-history"/></svg>今天聊過</button>
     </header>
     <div class="table">
@@ -139,7 +135,7 @@
           <div class="card">
             <button class="cover print" aria-label="抽一張"></button>
             <div class="paper" aria-live="polite" aria-atomic="true">
-              <div class="paper-title"><svg class="ico"><use href="#ico-spark"/></svg><span id="level"></span><svg class="ico"><use href="#ico-spark"/></svg></div>
+              <div class="paper-title" id="level"></div>
               <p id="question"></p>
               <div class="answer"><svg class="ico"><use href="#ico-talk"/></svg><span id="rule"></span></div>
               <svg id="waves" viewBox="0 0 300 64" fill="none" aria-hidden="true"></svg>

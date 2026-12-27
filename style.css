@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible {outline:3px solid #ac7928;outline-offset:5
 .symbols {position:absolute;width:0;height:0;overflow:hidden}
 .ico {width:1.4em;height:1.4em;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .arrow {width:1.72em;stroke-width:1.5}
-h1,h2,h3,.brand,.name {font:700 1em/1.4 var(--serif)}
+h1,h2,h3,.brand {font:700 1em/1.4 var(--serif)}
 .hero {
   position:relative;isolation:isolate;overflow:hidden;
   height:100vh;height:100svh;min-height:690px;max-height:1120px;
@@ -43,10 +43,12 @@ h1,h2,h3,.brand,.name {font:700 1em/1.4 var(--serif)}
   width:min(89%,1480px);height:var(--bar);margin:auto;display:flex;align-items:center;
   font-size:15px;font-weight:500;letter-spacing:.08em;position:relative;z-index:5;
 }
-.brand {display:inline-flex;align-items:center;gap:12px;font-size:24px;letter-spacing:.12em;white-space:nowrap}
+.brand {display:inline-flex;align-items:center;gap:12px;font-size:22px;letter-spacing:.09em;white-space:nowrap}
 .brand img {width:1.76em;height:1.76em}
 #nav {margin-left:auto;display:flex;align-items:center;gap:clamp(25px,3.1vw,65px)}
-#nav a {position:relative;padding:7px 0}
+#nav a {position:relative;padding:7px 0;white-space:nowrap}
+.numerals {font:500 1.12em/1 roman,var(--serif);white-space:nowrap}
+#nav .numerals {margin-left:.15em}
 #nav a::after {content:"";position:absolute;bottom:2px;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .3s}
 #nav a:hover::after {transform:scaleX(1)}
 .history {
@@ -62,15 +64,16 @@ h1,h2,h3,.brand,.name {font:700 1em/1.4 var(--serif)}
 }
 .intro {align-self:end;position:relative;z-index:1}
 .signature {
-  font:400 clamp(48px,4.9vw,82px)/1 hand,cursive;color:#226261;width:fit-content;
-  transform:rotate(-6deg);transform-origin:left;position:relative;margin:0 0 .08em .04em;
+  font:400 clamp(38px,min(4.3vw,7svh),74px)/1 hand,cursive;color:#226261;width:fit-content;
+  transform:rotate(-5deg);transform-origin:left;position:relative;margin:0 0 .12em .04em;
 }
-.signature .ico {width:.33em;height:.33em;position:absolute;right:-.54em;top:.2em;color:#b28c47}
-.signature::after {content:"";position:absolute;bottom:.16em;right:-.16em;width:61%;height:.09em;border-top:1.3px solid currentColor;border-radius:50%;transform:rotate(-4deg)}
+.signature::after {content:"";position:absolute;bottom:.12em;right:-.12em;width:46%;height:.09em;border-top:1.3px solid currentColor;border-radius:50%;transform:rotate(-4deg)}
 h1 {
-  font-size:clamp(68px,7.55vw,127px);line-height:1.27;letter-spacing:.078em;
+  font-size:clamp(50px,min(6.4vw,10.3svh),106px);line-height:1.2;letter-spacing:.06em;
   margin-left:-.046em;white-space:nowrap;text-shadow:0 .02em .22em #faf9ed3d;
 }
+h1 span:first-child {font-size:.72em}
+h1 span:last-child {display:block;letter-spacing:.12em}
 .intro p {font-family:var(--serif);font-weight:700;font-size:clamp(19px,1.78vw,31px);margin-top:1em;letter-spacing:.15em}
 .hero-actions {margin-top:clamp(32px,5.4svh,66px);align-self:start;position:relative;z-index:1}
 .primary {
@@ -105,9 +108,6 @@ h1 {
 }
 .orbit,.fan,#scene,.fan-css {width:100%;height:100%;inset:0;position:absolute;pointer-events:none}
 .orbit {color:#fffef3;overflow:visible;filter:drop-shadow(0 0 4px #ffedbd)}
-.orbit use {animation:twinkle 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.orbit use:nth-of-type(even){animation-delay:-1.9s}
-@keyframes twinkle {50%{opacity:.5;transform:scale(.72) rotate(12deg)}}
 .fan-hit {position:absolute;inset:15% 9% 11%;touch-action:pan-y;border-radius:28%;cursor:grab}
 .fan-hit:active {cursor:grabbing}
 .fan-css {perspective:1450px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
@@ -131,10 +131,12 @@ h1 {
 .eyebrow {font:500 15px/1.5 roman,serif;letter-spacing:.23em;display:flex;align-items:center;gap:14px;color:var(--gold);margin-bottom:20px}
 .eyebrow::before {content:"";width:45px;border-top:1px solid currentColor}
 h2 {font-size:clamp(32px,3.4vw,55px);line-height:1.56;letter-spacing:.08em}
-.wrap p,.collection button>span:last-child {color:#37595b;font-weight:500;letter-spacing:.055em;line-height:2}
+.wrap p {color:#37595b;font-weight:500;letter-spacing:.055em;line-height:2}
 .about p {margin-top:1.65em;font-size:clamp(14px,1.15vw,18px)}
-.depths {background:linear-gradient(145deg,#d7e9e5,#f5f0dc);padding:104px 0 132px}
+#decks,.how {display:flex;flex-direction:column;min-height:min(100svh,960px)}
+#decks {background:linear-gradient(145deg,#d7e9e5,#f5f0dc);padding:104px 0 112px}
 .collection-title {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.collection-title p,.how p {text-wrap:balance}
 .collection {display:grid;grid-template-columns:repeat(4,1fr);gap:6%;margin-top:76px}
 .collection button {text-align:left;align-self:start}
 .collection .print {
@@ -143,11 +145,12 @@ h2 {font-size:clamp(32px,3.4vw,55px);line-height:1.56;letter-spacing:.08em}
   transition:transform .5s cubic-bezier(.22,.8,.22,1)
 }
 .collection button:nth-child(even) .print {transform:perspective(770px) rotateY(-7deg) rotateZ(5deg)}
-.name {display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:.07em;margin-bottom:14px}
-.name small {font-size:14px;color:var(--gold);font-family:hei,sans-serif}
-.name .arrow {margin-left:auto;width:24px}
-.collection button>span:last-child {font-size:15px;display:block;text-wrap:balance}
-.how {position:relative;text-align:center;padding:112px 0 220px;background:linear-gradient(#f9f8f1 0%,#f9f8f1cc 38%,#f9f8f100 85%),var(--sky) bottom center/100% 100% no-repeat}
+.name,.paper-title {display:flex;align-items:center;justify-content:center;gap:.45em;font:500 36px/1.2 roman,serif;letter-spacing:.04em}
+.name::before,.name::after,.paper-title::before,.paper-title::after {content:"";width:1.1em;border-top:1px solid #b48a42}
+.how {
+  text-align:center;padding-top:112px;
+  background:linear-gradient(#f9f8f1 0%,#f9f8f1cc 38%,transparent 80%,#033f45a8 100%),var(--sky) bottom center/100% 100% no-repeat;
+}
 .how .eyebrow {justify-content:center}
 .how .eyebrow::after {content:"";width:45px;border-top:1px solid currentColor}
 .how ol {counter-reset:step;list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;margin:68px auto}
@@ -156,14 +159,21 @@ h2 {font-size:clamp(32px,3.4vw,55px);line-height:1.56;letter-spacing:.08em}
 .how li::before {content:"0" counter(step);font:500 44px/.9 roman,serif;color:var(--gold);grid-row:span 2}
 h3 {font-size:24px;letter-spacing:.08em}
 .how p {font-size:15px}
+.how p span {white-space:nowrap}
 .back-top,.round {display:grid;place-items:center;border-radius:50%;width:44px;height:44px;border:1px solid #103e4240}
-.back-top {background:#fff9;position:absolute;bottom:28px;right:5%;transform:rotate(180deg)}
+footer {position:relative;padding:146px 0 max(30px,env(safe-area-inset-bottom));color:#fffdf5;text-shadow:0 1px 5px #083b3e}
+footer a:first-child {font:700 18px/1.6 var(--serif);letter-spacing:.2em}
+footer small {display:block;font:500 15px/1.5 roman,serif;letter-spacing:.065em;margin-top:8px}
+.back-top {background:#fff9;color:var(--ink);position:absolute;bottom:32px;right:5%;transform:rotate(180deg)}
 @media (hover:hover) {
   .collection button:hover .print {transform:perspective(770px) translateY(-12px) rotateY(7deg)}
   .primary:hover {transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 14px 30px -9px #02333875}
   .primary:hover .arrow {transform:translateX(4px)}
 }
 @media (max-width:1050px) {
+  .brand {font-size:19px;gap:8px}
+  .topbar {font-size:14px;letter-spacing:.045em}
+  .history {padding-inline:14px}
   .wrap {width:87%}
   .hero-main {width:87%}
   .about img {width:50%}
@@ -173,8 +183,7 @@ h3 {font-size:24px;letter-spacing:.08em}
 @media (max-width:800px), (max-aspect-ratio:10/12) {
   :root {--bar:calc(72px + env(safe-area-inset-top))}
   .topbar {width:90%;font-size:14px;padding-top:env(safe-area-inset-top);letter-spacing:.04em}
-  .brand {font-size:20px;gap:7px;letter-spacing:.09em}
-  .brand img {width:1.65em;height:1.65em}
+  .brand {font-size:clamp(15px,4.65vw,21px);gap:7px;letter-spacing:.04em}
   .history {font-size:13px;padding:7px 12px;gap:6px;margin-left:auto}
   #nav {display:none;position:absolute;top:calc(100% - 5px);right:0;min-width:174px;background:#fbfaf3;padding:10px 22px;border-radius:18px;box-shadow:0 17px 40px #19382e29}
   #nav.open {display:grid;gap:0}
@@ -186,9 +195,11 @@ h3 {font-size:24px;letter-spacing:.08em}
   #menu[aria-expanded=true] span:last-child {transform:translateY(-3.8px) rotate(-45deg)}
   .hero {min-height:560px;max-height:1200px;background-size:auto 100%;background-position:62% center}
   .hero::before {background:linear-gradient(160deg,#97d3d68f,transparent 53%),linear-gradient(180deg,transparent 80%,#00454d66 100%)}
-  .hero-main {width:100%;top:45.7%;grid-template-columns:100%;justify-items:center;text-align:center}
-  .signature {margin:0 auto .05em;transform-origin:center;font-size:clamp(38px,min(11vw,5.6svh),62px)}
-  h1 {font-size:clamp(50px,min(16.7vw,8.8svh),95px);margin:0;letter-spacing:.085em;padding-left:.085em}
+  .hero-main {width:100%;top:calc(45.7% + env(safe-area-inset-top)*.7);grid-template-columns:100%;justify-items:center;text-align:center}
+  .signature {margin:0 auto .32em;transform-origin:center;font-size:clamp(35px,min(10.7vw,5.6svh),62px)}
+  h1 {font-size:min(10.55vw,6.6svh,84px);margin:0;padding-left:.06em}
+  h1 span:first-child {font-size:.92em}
+  h1 span:last-child {display:inline;letter-spacing:inherit}
   .intro p {font-size:clamp(16px,4.5vw,24px);letter-spacing:.12em;margin-top:.62em}
   .stage {grid-area:auto;left:0;width:clamp(300px,min(103vw,51svh),670px);margin:0}
   .hero-actions {margin-top:0}
@@ -202,33 +213,47 @@ h3 {font-size:24px;letter-spacing:.08em}
   .about p br {display:none}
   .eyebrow {font-size:13px;margin-bottom:12px}
   h2 {font-size:clamp(28px,7.2vw,38px);letter-spacing:.04em}
-  .depths {padding:70px 0 80px}
+  #decks {padding:64px 0 70px}
   .collection-title {display:block}
   .collection-title p {margin-top:12px}
-  .collection {grid-template-columns:1fr 1fr;gap:42px 8%;margin-top:44px}
+  .collection {grid-template-columns:1fr 1fr;gap:36px 8%;margin-top:44px}
   .collection .print {width:80%;margin-bottom:26px}
-  .name {font-size:20px;letter-spacing:.02em;gap:6px;margin-bottom:6px}
-  .name small {font-size:11px;letter-spacing:.03em}
-  .name .arrow {width:19px}
-  .collection button>span:last-child {font-size:14px;letter-spacing:.02em;line-height:1.8}
-  .how {padding:75px 0 200px;background-size:auto 100%}
-  .how ol {display:block;margin:38px auto 42px}
-  .how li {padding:20px 0;gap:6px 18px}
+  .name {font-size:28px}
+  .how {padding-top:55px;background-size:auto 100%}
+  footer {padding-top:148px}
+  footer small {font-size:14px;letter-spacing:.045em}
+  .back-top {bottom:112px}
+  .how ol {display:block;margin:26px auto 36px}
+  .how li {padding:17px 0;gap:6px 18px}
   .how li+li {border-left:none;border-top:1px solid #103e4233}
   .how li::before {font-size:35px}
   h3 {font-size:21px}
   .how p {font-size:14px;line-height:1.9}
 }
-@media (max-width:360px) {
-  .brand {font-size:17px}
-  .history {font-size:12px;padding-inline:9px}
+@media (max-width:374px) {
+  .history {font-size:12px;padding-inline:8px}
+  #menu {margin-left:2px}
   .wrap {width:88%}
-  .name {font-size:18px}
-  .name .arrow {width:15px}
+}
+@media (max-width:340px) {
+  #home .history .ico {display:none}
+}
+@media (max-aspect-ratio:1/2) and (min-height:780px) {
+  .hero {background-size:auto calc(102% + env(safe-area-inset-top));background-position:62% top}
+  .signature {margin-bottom:.24em;font-size:min(10vw,4.6svh)}
+  h1 {font-size:min(14.8vw,6.65svh);line-height:1.16}
+  h1 span:first-child {font-size:.72em}
+  h1 span:last-child {display:block;letter-spacing:.1em}
+  .intro p {margin-top:.53em}
+  .stage {margin-block:-1.9svh -1.35svh}
+}
+@media (max-height:820px) and (max-width:800px) {
+  .hero-main {top:calc(47% + env(safe-area-inset-top)*.7)}
+  .intro p {font-size:clamp(16px,min(4.5vw,2.65svh),24px)}
+  .stage {width:min(103vw,49svh)}
 }
 @media (max-height:720px) and (max-width:800px) {
-  :root {--bar:60px}
-  .hero-main {top:47%}
+  :root {--bar:calc(60px + env(safe-area-inset-top))}
   .stage {width:clamp(252px,min(99vw,48svh),356px)}
   .primary {min-height:53px}
 }
@@ -243,18 +268,20 @@ h3 {font-size:24px;letter-spacing:.08em}
   .fan-css {scale:.94}
 }
 @media (orientation:portrait) and (max-height:640px) {
-  .hero-main {top:49%}
+  .hero-main {top:calc(49% + env(safe-area-inset-top)*.7)}
   .signature {font-size:34px}
 }
-@media (orientation:landscape) and (max-height:600px) {
+@media (orientation:landscape) and (max-height:600px), (min-aspect-ratio:6/5) and (max-width:800px) and (max-height:690px) {
   :root {--bar:58px}
   .hero {min-height:320px;background-size:100% 100%}
   .brand {font-size:18px}
   .history {font-size:13px;padding:6px 13px}
-  .hero-main {top:50%;width:85%;grid-template-columns:45% 55%;text-align:left;justify-items:start}
-  .signature {margin:0 0 .08em 0;font-size:min(9.6svh,5.5vw)}
-  h1 {font-size:min(14svh,8.3vw);padding-left:0}
-  .intro p {margin-top:.28em;font-size:clamp(14px,2.2vw,18px);letter-spacing:.11em}
+  .hero-main {top:max(50%,170px);width:85%;grid-template-columns:45% 55%;text-align:left;justify-items:start}
+  .signature {margin:0 0 .18em 0;font-size:min(8.2svh,4.9vw)}
+  h1 {font-size:min(10.6svh,6.7vw);padding-left:0}
+  h1 span:first-child {font-size:.72em}
+  h1 span:last-child {display:block;letter-spacing:.12em}
+  .intro p {margin-top:.28em;font-size:clamp(14px,min(2.2vw,4.8svh),18px);letter-spacing:.11em}
   .hero-actions {margin-top:4svh}
   .hero .primary {font-size:14px;gap:9px;min-height:43px;padding-inline:20px}
   .stage {grid-area:1/2/3/3;width:min(121%,93svh);left:4%}
