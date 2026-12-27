@@ -1,0 +1,6 @@
+GPT_BRIEF.md
+_shots/
+*.run
+._*
+_old/
+.DS_Store

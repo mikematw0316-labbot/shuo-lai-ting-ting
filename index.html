@@ -1,267 +1,176 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>說來聽聽</title>
-<meta name="description" content="說來聽聽：四個深度的聊天抽卡，抽一張、輪流回答、好好聽完。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&family=DM+Mono:wght@500&display=swap">
-<style>
-/* Layout: a risograph-printed card set on a desk. Two inks (pink + blue) that never quite line up. Level picker, one big card, a running list. */
-:root{
-  color-scheme: light;
-  --paper:#f6f4ef;
-  --paper-2:#ebe8e0;
-  --ink:#1f3f8f;        /* riso blue */
-  --pink:#ff4f8b;       /* riso fluorescent pink */
-  --text:#1d2233;
-  --muted:#6b6f80;
-  --card:#ffffff;
-  --line:#d6d2c7;
-  --l0:#26a387;  --l1:#f0a21a;  --l2:#ff4f8b;  --l3:#1f3f8f;
-  --display:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB",serif;
-  --mono:"DM Mono",ui-monospace,Menlo,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  color-scheme: dark; --paper:#14161f; --paper-2:#1c1f2b; --ink:#8fa8ff; --pink:#ff6b9e; --text:#eceaf2; --muted:#9a9db0;
-  --card:#f7f5ef; --line:#2e3242; --l3:#8fa8ff;
-}}
-:root[data-theme="dark"]{
-  color-scheme: dark; --paper:#14161f; --paper-2:#1c1f2b; --ink:#8fa8ff; --pink:#ff6b9e; --text:#eceaf2; --muted:#9a9db0;
-  --card:#f7f5ef; --line:#2e3242; --l3:#8fa8ff;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--text);font:500 15px/1.65 var(--display);
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.wrap{max-width:1000px;margin:0 auto;padding-block:30px 60px;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
-  display:grid;gap:26px}
-
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 24px}
-.logo{margin:0;font:900 clamp(40px,7vw,64px)/1 var(--display);letter-spacing:.04em;color:var(--ink);
-  text-shadow:4px 3px 0 color-mix(in srgb,var(--pink) 85%,transparent)}
-.tag{margin:10px 0 0;color:var(--muted);font-size:14px}
-.howto-btn{font:700 13px var(--display);letter-spacing:.08em;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--pink)}
-.howto-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--pink)}
-.howto-btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-
-.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.lv{--c:var(--l0);text-align:left;cursor:pointer;background:var(--paper-2);border:2px solid transparent;border-radius:12px;padding:12px 14px;color:var(--text);font-family:var(--display);min-width:0;transition:transform .15s,border-color .15s}
-.lv:hover{transform:translateY(-2px)}
-.lv:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.lv[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--paper-2))}
-.lv .dots{display:flex;gap:4px;height:12px;align-items:center}
-.lv .dots i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.lv .dots i.o{background:transparent;border:2px solid var(--c)}
-.lv .nm{display:block;font:900 16px var(--display);margin-top:6px;letter-spacing:.04em}
-.lv .ct{font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:30px;align-items:start}
-.deck{display:grid;justify-items:center;gap:20px}
-.slot{width:min(360px,88vw);max-width:100%;aspect-ratio:3/4;perspective:1400px;position:relative}
-.stack{position:absolute;inset:0;border-radius:16px;border:2px solid var(--line);background:var(--paper-2)}
-.stack.a{transform:rotate(-3deg) translate(-6px,4px)}
-.stack.b{transform:rotate(2.5deg) translate(8px,6px)}
-.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1);cursor:pointer;border-radius:16px}
-.card.flipped{transform:rotateY(180deg)}
-.card:focus-visible{outline:3px solid var(--pink);outline-offset:8px}
-.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-/* back: two-ink halftone */
-.back{--c:var(--l0);background:var(--card);border:2px solid var(--c);
-  display:grid;place-items:center;box-shadow:6px 6px 0 var(--pink)}
-.back::before{content:"";position:absolute;inset:0;
-  background:
-    radial-gradient(circle, color-mix(in srgb,var(--c) 70%,transparent) 2.2px, transparent 2.6px) 0 0/12px 12px,
-    radial-gradient(circle, color-mix(in srgb,var(--pink) 55%,transparent) 2.2px, transparent 2.6px) 6px 6px/12px 12px;
-  -webkit-mask:radial-gradient(circle at 70% 30%, #000 0 35%, transparent 75%);mask:radial-gradient(circle at 70% 30%, #000 0 35%, transparent 75%)}
-.back .big{position:relative;font:900 92px/1 var(--display);color:var(--c);text-shadow:5px 4px 0 color-mix(in srgb,var(--pink) 80%,transparent);letter-spacing:.02em}
-.back .sub{position:absolute;left:22px;bottom:20px;font:500 12px var(--mono);color:var(--muted);letter-spacing:.12em}
-.back .lvname{position:absolute;right:22px;bottom:18px;font:900 15px var(--display);color:var(--c);letter-spacing:.12em}
-/* front */
-.front{--c:var(--l0);transform:rotateY(180deg);background:var(--card);color:#1d2233;border:2px solid var(--c);
-  box-shadow:6px 6px 0 var(--pink);display:grid;grid-template-rows:auto 1fr auto;padding:24px 24px 20px}
-.front .hd{display:flex;justify-content:space-between;align-items:center}
-.front .chip{font:900 12px var(--display);letter-spacing:.12em;color:#fff;background:var(--c);padding:3px 10px;border-radius:999px}
-.front .no{font:500 13px var(--mono);color:#7a7f90}
-.front .mid{align-self:center}
-.front .q{margin:0;font:700 clamp(21px,2.8vw,25px)/1.7 var(--hand);color:#1f2a55;text-wrap:pretty}
-.front .q::before{content:"「";color:var(--c);margin-left:-.5em}
-.front .q::after{content:"」";color:var(--c)}
-.front .ft{font:500 12px var(--display);color:#7a7f90;letter-spacing:.08em;border-top:2px dashed #e2ded3;padding-top:10px}
-
-.controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.btn{font:900 15px var(--display);letter-spacing:.08em;cursor:pointer;border-radius:10px;padding:12px 24px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
-.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-.btn.go{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:4px 4px 0 var(--ink)}
-.btn[disabled]{opacity:.45;cursor:default;transform:none}
-
-.side{display:grid;gap:10px;min-width:0}
-.side h2{margin:0;font:900 17px var(--display);color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.06em}
-.side h2 small{font:500 12px var(--mono);color:var(--muted)}
-.log{list-style:none;margin:0;padding:0;display:grid;gap:0;max-height:470px;overflow:auto}
-.log li{--c:var(--l0);display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 0;border-top:2px dotted var(--line);font:400 14px/1.6 var(--hand)}
-.log li i{width:10px;height:10px;border-radius:50%;background:var(--c);margin-top:7px}
-.log .none{display:block;font:500 13px var(--display);color:var(--muted);border:0}
-
-footer{color:var(--muted);font-size:12px;border-top:2px dotted var(--line);padding-top:14px}
-
-dialog{border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--text);max-width:min(500px,calc(100vw - 32px));padding:24px;box-shadow:8px 8px 0 var(--pink)}
-dialog::backdrop{background:rgba(20,22,31,.55)}
-dialog h3{margin:0 0 10px;font:900 24px var(--display);color:var(--ink)}
-dialog ol{margin:0 0 14px;padding-left:1.3em;display:grid;gap:6px}
-dialog .lvlist{display:grid;gap:4px;font-size:13px;margin-bottom:16px}
-
-@media (max-width:760px){
-  .stage{grid-template-columns:minmax(0,1fr)}
-  .levels{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .log{max-height:none}
-}
-@media (prefers-reduced-motion:reduce){.card,.lv,.btn{transition:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c7e0dd">
+  <title>說來聽聽｜Tell me more</title>
+  <meta name="description" content="有些話，從一張卡開始。四種深度、33 道提問，和朋友、伴侶、家人一起，好好聽彼此說話。">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/cards.webp" as="image">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="table.css">
+  <script defer src="fan.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1 class="logo">說來聽聽</h1>
-      <p class="tag">抽一張，輪流回答，好好聽完。從輕鬆開場，聊到心裡話。</p>
-    </div>
-    <button class="howto-btn" id="howtoBtn" type="button">怎麼玩</button>
-  </header>
-
-  <nav class="levels" id="levels" aria-label="選擇聊天深度"></nav>
-
-  <section class="stage">
-    <div class="deck">
-      <div class="slot">
-        <div class="stack a"></div><div class="stack b"></div>
-        <div class="card" id="card" tabindex="0" role="button" aria-label="抽一張卡">
-          <div class="face back" id="back">
-            <div class="big" id="backBig">聊</div>
-            <span class="sub">TAP TO DRAW</span>
-            <span class="lvname" id="backName">開場</span>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ico-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.6 8.8a9 9 0 1 1-.2 6M12 7v5l3.5 2"/></symbol>
+    <symbol id="ico-next" viewBox="0 0 32 20"><path d="M1 10h29M22 2l8 8-8 8"/></symbol>
+    <symbol id="ico-cards" viewBox="0 0 28 28"><rect x="11.4" y="4.5" rx="2.3" width="13" height="19" transform="rotate(12 18 14)"/><path d="M6.6 22.6 2.2 7.8a2 2 0 0 1 1.4-2.5L10 3.4"/><path fill="currentColor" stroke="none" d="M19 9q-.4 4 3 5.6-4 .1-5 4.4.3-4-3-5.7 3.8-.1 5-4.3"/></symbol>
+    <symbol id="ico-cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="ico-shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.4 0 4-2 5.2-3.6M14 9.5C16 6.5 17 6 19 6h2M18 3l3 3-3 3"/></symbol>
+    <symbol id="ico-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="ico-reduce" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m-5 11v-5h5M9 20v-5H4"/></symbol>
+    <symbol id="ico-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.7 10 14 10.3 24 12 14 13.7 13.7 14 12 24 10.3 14 10 13.7 0 12 10 10.3 10.3 10 12 0Z"/></symbol>
+    <symbol id="ico-talk" viewBox="0 0 24 24"><path d="M21 11c0 5-4 8-9 8a10 10 0 0 1-4-.7L3 20l1.5-4.6A7.1 7.1 0 0 1 3 11c0-4.7 4-8 9-8s9 3.3 9 8Z"/><path stroke-width="2.2" d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></symbol>
+    <symbol id="ico-down" viewBox="0 0 24 24"><path d="m4 9 8 8 8-8"/></symbol>
+  </svg>
+  <main id="home">
+    <section class="hero" id="top" aria-labelledby="title">
+      <header class="topbar">
+        <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="44" height="44">說來聽聽</a>
+        <nav id="nav" aria-label="主要導覽">
+          <a href="#about">關於這副卡</a>
+          <a href="#depths">四種深度</a>
+          <a href="#how">玩法說明</a>
+        </nav>
+        <button class="history" data-history><svg class="ico"><use href="#ico-history"/></svg>今天聊過</button>
+        <button id="menu" aria-label="選單" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      </header>
+      <div class="hero-main">
+        <div class="intro">
+          <div class="signature" lang="en">Tell me more<svg class="ico"><use href="#ico-spark"/></svg></div>
+          <h1 id="title">說來聽聽</h1>
+          <p>有些話，從一張卡開始。</p>
+        </div>
+        <div class="stage" id="stage">
+          <svg class="orbit" viewBox="0 0 800 680" fill="none" aria-hidden="true">
+            <ellipse cx="400" cy="347" rx="403" ry="171" stroke="currentColor" transform="rotate(-24 400 347)"/>
+            <path d="M170 557a365 280 -24 0 0 471-424" stroke="currentColor" stroke-dasharray="2 9"/>
+            <use href="#ico-spark" x="644" y="105" width="50" height="50"/><use href="#ico-spark" x="674" y="92" width="19" height="19"/>
+            <use href="#ico-spark" x="125" y="141" width="29" height="29"/><use href="#ico-spark" x="695" y="450" width="23" height="23"/>
+            <use href="#ico-spark" x="93" y="488" width="40" height="40"/><use href="#ico-spark" x="79" y="483" width="13" height="13"/>
+          </svg>
+          <div class="fan" id="fan" aria-hidden="true">
+            <div class="fan-css">
+              <i class="print crane"></i><i class="print sun"></i><i class="print moon"></i><i class="print whale"></i>
+            </div>
+            <canvas id="scene"></canvas>
           </div>
-          <div class="face front" id="front">
-            <div class="hd"><span class="chip" id="fChip">開場</span><span class="no" id="fNo"></span></div>
-            <div class="mid"><p class="q" id="fQ"></p></div>
-            <div class="ft" id="fHint"></div>
+          <button class="fan-hit" data-play aria-label="打開牌堆，開始抽卡"></button>
+        </div>
+        <div class="hero-actions">
+          <button id="start" class="primary" data-play><svg class="ico"><use href="#ico-cards"/></svg>開始抽卡<svg class="ico arrow"><use href="#ico-next"/></svg></button>
+        </div>
+      </div>
+      <a href="#about" class="discover"><span lang="en">SCROLL</span><svg class="ico"><use href="#ico-down"/></svg></a>
+    </section>
+
+    <section id="about" class="about wrap">
+      <div>
+        <div class="eyebrow" lang="en">OUR STORY</div>
+        <h2>難得坐在一起，<br>想聽你多說一點。</h2>
+        <p>朋友聚餐，聊完近況就各自滑起手機。<br>和最親近的人，也常常只剩一句「吃飽了嗎？」</p>
+        <p>把手機傳給身邊的人，抽一張卡。<br>從一件小事說起，留點時間聽故事。</p>
+      </div>
+      <img src="assets/friends.webp" width="768" height="512" loading="lazy" alt="海邊的朋友坐在野餐墊上，聽彼此說故事">
+    </section>
+
+    <section id="depths" class="depths">
+      <div class="wrap">
+        <div class="eyebrow" lang="en">THE COLLECTION</div>
+        <div class="collection-title">
+          <h2>四種深度，慢慢聊。</h2>
+          <p>共 33 道提問，選一疊適合此刻的卡。</p>
+        </div>
+        <div class="collection">
+          <button data-play="☆">
+            <span class="print sun"></span>
+            <span class="name">開場 <small>☆</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
+            <span>同事破冰，從一張照片、一個小習慣聊起。</span>
+          </button>
+          <button data-play="★">
+            <span class="print crane"></span>
+            <span class="name">日常 <small>★</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
+            <span>朋友聚會，交換最近讓自己笑出來的小事。</span>
+          </button>
+          <button data-play="★★">
+            <span class="print whale"></span>
+            <span class="name">感受 <small>★★</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
+            <span>兩個人約會，說說被對方理解的那一刻。</span>
+          </button>
+          <button data-play="★★★">
+            <span class="print moon"></span>
+            <span class="name">心裡話 <small>★★★</small><svg class="ico arrow"><use href="#ico-next"/></svg></span>
+            <span>和家人飯後坐一會兒，聽聽那些放在心裡的願望。</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <div class="wrap">
+        <div class="eyebrow" lang="en">HOW TO PLAY</div>
+        <h2>一張卡，一段對話。</h2>
+        <ol>
+          <li><h3>選一疊</h3><p>看今天的心情，從喜歡的深度開始。</p></li>
+          <li><h3>抽一張</h3><p>抽卡的人先答。遇到「全部人一起回答」，就一起加入。</p></li>
+          <li><h3>聽彼此說完</h3><p>其他人依序分享，讓每個人說完再換下一張。不想答也可以跳過。</p></li>
+        </ol>
+        <button class="primary" data-play><svg class="ico"><use href="#ico-cards"/></svg>開始抽卡<svg class="ico arrow"><use href="#ico-next"/></svg></button>
+      </div>
+      <a class="back-top" href="#top" aria-label="回到頂端"><svg class="ico"><use href="#ico-down"/></svg></a>
+    </section>
+  </main>
+
+  <section id="play" hidden aria-label="抽卡" role="dialog" aria-modal="true">
+    <header class="topbar">
+      <button id="leave"><svg class="ico arrow"><use href="#ico-next"/></svg>回首頁</button>
+      <div class="brand"><img src="assets/mark.svg" alt="" width="38" height="38">說來聽聽</div>
+      <button id="history" class="history" data-history><svg class="ico"><use href="#ico-history"/></svg>今天聊過</button>
+    </header>
+    <div class="table">
+      <div class="choices" role="group" aria-label="選一疊"></div>
+      <div class="space">
+        <div class="pack sun">
+          <div class="stock" aria-hidden="true"><i class="print"></i><i class="print"></i><i class="print"></i></div>
+          <div class="card">
+            <button class="cover print" aria-label="抽一張"></button>
+            <div class="paper" aria-live="polite" aria-atomic="true">
+              <div class="paper-title"><svg class="ico"><use href="#ico-spark"/></svg><span id="level"></span><svg class="ico"><use href="#ico-spark"/></svg></div>
+              <p id="question"></p>
+              <div class="answer"><svg class="ico"><use href="#ico-talk"/></svg><span id="rule"></span></div>
+              <svg id="waves" viewBox="0 0 300 64" fill="none" aria-hidden="true"></svg>
+            </div>
           </div>
         </div>
       </div>
-      <div class="controls">
-        <button class="btn go" id="drawBtn" type="button">抽一張</button>
-        <button class="btn" id="resetBtn" type="button">重洗這一疊</button>
+      <div class="actions">
+        <p id="status" aria-live="polite"></p>
+        <button class="primary" id="draw"><svg class="ico"><use href="#ico-cards"/></svg><span>抽一張</span><svg class="ico arrow"><use href="#ico-next"/></svg></button>
+        <div class="tools">
+          <button id="shuffle"><svg class="ico"><use href="#ico-shuffle"/></svg>重新洗牌</button>
+          <button id="expand"><svg class="ico"><use href="#ico-expand"/></svg><span>全螢幕展示</span></button>
+        </div>
       </div>
     </div>
-    <aside class="side">
-      <h2>今天聊過<small id="logCount">0 / 33</small></h2>
-      <ul class="log" id="log"></ul>
-    </aside>
   </section>
 
-  <footer>說來聽聽 · 聊天抽卡 · 抽卡紀錄只存在這台裝置的瀏覽器裡</footer>
-</div>
-
-<dialog id="howto">
-  <h3>怎麼玩</h3>
-  <ol>
-    <li>選一個深度，點卡片抽一張。</li>
-    <li>抽卡的人先答，其他人照順序接著答；題目寫「每人」「大家」的，全部人都要答。</li>
-    <li>有人在說的時候不插話、不評論，聽完再回應。</li>
-    <li>從「開場」開始，聊開了再往下一層。</li>
-  </ol>
-  <div class="lvlist" id="lvList"></div>
-  <button class="btn go" id="howtoClose" type="button">開始</button>
-</dialog>
-
-<script>
-const CARDS = [{"level":"☆","q":"每人選三個代表自己的標籤，再按順時針方向說明選擇的理由"},{"level":"☆","q":"每個人從手機裡挑一張最近拍的照片，說說照片背後的故事"},{"level":"☆","q":"每人分享今天讓自己心懷感恩的兩件事"},{"level":"☆","q":"每個人平常都怎麼表達愛？"},{"level":"☆","q":"大家各自說說自己給人的印象，再分享一件做過卻不符合這個形象的事"},{"level":"☆","q":"每個人輪流分享一句對自己影響很深的話"},{"level":"★","q":"請大家告訴抽卡人，你對他的第一印象是什麼？"},{"level":"★","q":"最近的生活讓你領悟了什麼？"},{"level":"★","q":"除了工作和學習，你最常從事哪種休閒活動？"},{"level":"★","q":"小時候，你最愛看哪部卡通或動畫？"},{"level":"★","q":"哪件事最能讓你放鬆，或讓你感到療癒？"},{"level":"★","q":"你覺得自己偏內向還是偏外向？能舉個實際例子嗎？"},{"level":"★","q":"最近有哪個時刻讓你覺得開心或好笑？"},{"level":"★","q":"你認為讓一段友誼延續下去，最重要的因素是什麼？"},{"level":"★","q":"如果立刻就能學會一項才藝，你會選什麼？"},{"level":"★★","q":"選一位在場的玩家，告訴對方你感謝他的地方，再給他一個擁抱"},{"level":"★★","q":"回想有人精準說出你的特質和優點，讓你覺得自己「被照亮」的那一刻"},{"level":"★★","q":"有哪件曾經令你心碎的事，如今回想起來卻能一笑置之？"},{"level":"★★","q":"最近誰說了什麼，或做了什麼，讓你感覺對方真的懂你？"},{"level":"★★","q":"你心目中的理想關係要有哪些特質？為什麼？"},{"level":"★★","q":"你通常怎麼讓人知道你在乎他？身邊的人都能感受到嗎？"},{"level":"★★","q":"回想一次你克服恐懼的經驗，那次發生了什麼事？"},{"level":"★★","q":"哪一項個人特質最讓你感到自豪？"},{"level":"★★","q":"如果要向陌生人介紹抽卡人，其他玩家會怎麼介紹？請大家依序回答"},{"level":"★★","q":"如果沒有人會嘲笑或反對你，你最想完成什麼事？"},{"level":"★★★","q":"如果可以刪掉一段記憶，你會選哪件事？如果能重來，你會怎麼做？"},{"level":"★★★","q":"人生中哪一刻讓你最幸福？那一刻為什麼對你如此特別？"},{"level":"★★★","q":"在群體或一段關係裡，自己哪個特質最讓你自豪？你是怎麼發現的？"},{"level":"★★★","q":"你做過最勇敢的決定是什麼？當時是什麼心情？"},{"level":"★★★","q":"你一直想做卻還沒完成的夢想是什麼？要實現它，最大的挑戰是什麼？"},{"level":"★★★","q":"在人際關係裡，你最希望別人珍惜你哪一點？你也珍惜有相同特點的人嗎？"},{"level":"★★★","q":"如果能重新建立你和某人的關係，你最想改變哪個部分？為什麼？"},{"level":"★★★","q":"和父母相處的回憶裡，哪一段讓你印象最深？"}];
-const LEVELS = [
-  {key:"☆",   name:"開場", big:"聊", dots:0, color:"var(--l0)", hint:"輕鬆開場"},
-  {key:"★",   name:"日常", big:"日", dots:1, color:"var(--l1)", hint:"聊聊生活"},
-  {key:"★★",  name:"感受", big:"感", dots:2, color:"var(--l2)", hint:"說說感受"},
-  {key:"★★★", name:"心裡話", big:"心", dots:3, color:"var(--l3)", hint:"走進心裡"}
-];
-const STORE = "shuo-lai-ting-ting-v1";
-const byLv = Object.fromEntries(LEVELS.map(l => [l.key, CARDS.map((c,i)=>({...c,id:i})).filter(c=>c.level===l.key)]));
-const $ = id => document.getElementById(id);
-const card = $("card");
-
-function load(){ try{ return JSON.parse(localStorage.getItem(STORE)) || null; }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
-let state = load() || {lv:"☆", drawn:[]};
-if (!byLv[state.lv]) state = {lv:"☆", drawn:[]};
-let current = null;
-
-const lvOf = k => LEVELS.find(l => l.key === k);
-const left = k => byLv[k].filter(c => !state.drawn.includes(c.id));
-const dotsHTML = n => [0,1,2].map(i => `<i class="${i < n ? "" : "o"}"></i>`).join("");
-
-function renderLevels(){
-  const nav = $("levels"); nav.innerHTML = "";
-  LEVELS.forEach(l => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "lv"; b.style.setProperty("--c", l.color);
-    b.setAttribute("aria-pressed", String(state.lv === l.key));
-    b.innerHTML = `<span class="dots">${dotsHTML(l.dots)}</span><span class="nm">${l.name}</span><span class="ct">${left(l.key).length} / ${byLv[l.key].length} left</span>`;
-    b.addEventListener("click", () => pick(l.key));
-    nav.appendChild(b);
-  });
-}
-function paintBack(){
-  const l = lvOf(state.lv), n = left(state.lv).length;
-  $("back").style.setProperty("--c", l.color);
-  $("backBig").textContent = l.big; $("backName").textContent = l.name;
-  $("drawBtn").disabled = !n && !current;
-  $("drawBtn").textContent = current ? "下一張" : (n ? "抽一張" : "這一疊抽完了");
-}
-function pick(k){ state.lv = k; current = null; card.classList.remove("flipped"); save(); renderLevels(); paintBack(); }
-function draw(){
-  if (current){
-    current = null; card.classList.remove("flipped"); paintBack();
-    if (left(state.lv).length) setTimeout(draw, 600);
-    return;
-  }
-  const pool = left(state.lv); if (!pool.length) return;
-  const c = pool[Math.floor(Math.random()*pool.length)];
-  current = c; state.drawn.push(c.id); save();
-  const l = lvOf(c.level);
-  $("front").style.setProperty("--c", l.color);
-  $("fChip").textContent = l.name;
-  $("fNo").textContent = "No." + String(byLv[c.level].indexOf(c)+1).padStart(2,"0");
-  $("fQ").textContent = c.q;
-  $("fHint").textContent = /^(每|大家|請大家|選一位)/.test(c.q) ? "全部人一起回答" : "抽卡的人先答，其他人接著答";
-  card.classList.add("flipped");
-  renderLevels(); renderLog(); paintBack();
-}
-function renderLog(){
-  const ul = $("log"); ul.innerHTML = "";
-  $("logCount").textContent = `${state.drawn.length} / ${CARDS.length}`;
-  if (!state.drawn.length){ ul.innerHTML = '<li class="none">還沒抽卡，抽過的題目會留在這裡。</li>'; return; }
-  [...state.drawn].reverse().forEach(id => {
-    const c = CARDS[id], li = document.createElement("li");
-    li.style.setProperty("--c", lvOf(c.level).color);
-    li.innerHTML = "<i></i><span></span>"; li.lastChild.textContent = c.q; ul.appendChild(li);
-  });
-}
-$("drawBtn").addEventListener("click", draw);
-card.addEventListener("click", draw);
-card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); draw(); } });
-$("resetBtn").addEventListener("click", () => {
-  const ids = byLv[state.lv].map(c => c.id);
-  state.drawn = state.drawn.filter(id => !ids.includes(id));
-  current = null; card.classList.remove("flipped"); save(); renderLevels(); renderLog(); paintBack();
-});
-const dlg = $("howto");
-$("lvList").innerHTML = LEVELS.map(l => `<div><b style="color:${l.color}">${l.name}</b>：${l.hint}，${byLv[l.key].length} 題</div>`).join("");
-$("howtoBtn").addEventListener("click", () => dlg.showModal());
-$("howtoClose").addEventListener("click", () => dlg.close());
-renderLevels(); renderLog(); paintBack();
-</script>
+  <dialog id="journal" aria-labelledby="journal-heading">
+    <header><h2 id="journal-heading">今天聊過</h2><button id="close-history" aria-label="關閉紀錄" class="round"><svg class="ico"><use href="#ico-cross"/></svg></button></header>
+    <ol id="history-list"></ol>
+  </dialog>
+  <dialog id="reset" aria-labelledby="reset-heading">
+    <h2 id="reset-heading">重新洗牌</h2>
+    <p id="reset-text"></p>
+    <div><button id="cancel">取消</button><button id="confirm-shuffle">重新洗牌</button></div>
+  </dialog>
+  <dialog id="problem" aria-labelledby="problem-heading">
+    <h2 id="problem-heading">暫時讀不到題目</h2>
+    <p>請確認網路連線，再試一次。</p>
+    <div><button onclick="this.closest('dialog').close()">關閉</button><button id="retry">再試一次</button></div>
+  </dialog>
 </body>
 </html>
