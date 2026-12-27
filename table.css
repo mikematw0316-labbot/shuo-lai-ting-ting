@@ -13,8 +13,8 @@
 .table {padding-bottom:max(24px,env(safe-area-inset-bottom));flex:1}
 .choices {display:flex;align-items:stretch;gap:7px;border:1px solid #fff9;background:#fbfdf685;border-radius:36px;padding:6px}
 .deck-choice {
-  font:500 25px/1.2 roman,serif;border-radius:28px;
-  letter-spacing:.045em;min-width:100px;min-height:46px;
+  display:grid;place-items:center;border-radius:28px;
+  font-size:19px;min-width:100px;min-height:46px;
   color:var(--accent);transition:background .25s,color .25s,box-shadow .25s;
 }
 .deck-choice:hover {background:#fff9}
@@ -40,7 +40,8 @@
 /* Remove fractional perspective resampling as soon as the front lies flat. */
 .shown:not(.turning) .card,.shown:not(.turning) .paper {transform:none;transform-style:flat}
 .shown:not(.turning) .cover {visibility:hidden}
-#question span {white-space:nowrap}
+.clause {display:inline-block;max-width:100%;vertical-align:middle;text-wrap:balance;line-break:strict}
+.clause span {white-space:nowrap}
 .cover,.paper {
   -webkit-backface-visibility:hidden;backface-visibility:hidden;
   box-shadow:inset 0 1px 1px #fff9,0 2px #c1aa77,0 4px #ffedce,0 5px #a68a5e,0 16px 34px -11px #273b3180,0 30px 56px -21px #1e53536e;
@@ -54,24 +55,24 @@
   transform:rotateY(180deg) translateZ(2px);color:var(--accent);
   background:radial-gradient(ellipse at 50% 0%,#fffdf7 12%,#fffaf0 58%,var(--tint) 132%);
   text-align:center;overflow:hidden;display:grid;
-  grid-template-rows:18% 59% 23%;justify-items:center;align-items:center;
-  padding:4% 10%;
+  grid-template-rows:23% 53% 24%;justify-items:center;align-items:center;
+  padding:4% 9%;
 }
 .paper::before {
   position:absolute;content:"";inset:2.5% 3.75%;border-radius:3.5% / 2.4%;z-index:1;
   border:1px solid #c39b58;outline:1px solid #bc904966;outline-offset:3px;pointer-events:none;
 }
-.paper-title {font-size:9.8cqw}
+.paper-title {font-size:7.6cqw}
 #question {
-  text-wrap:balance;line-break:strict;color:#12383d;
-  font:700 max(19px,8.8cqw)/1.56 var(--serif);letter-spacing:.045em;position:relative;z-index:1;
+  text-wrap:balance;line-break:strict;color:#12383d;max-width:100%;
+  font:700 max(18px,8.45cqw)/1.78 var(--serif);letter-spacing:.06em;position:relative;z-index:1;
 }
-#question.long {font-size:max(19px,8.35cqw)}
-#question.short {font-size:9.5cqw}
-.answer {display:flex;align-items:center;gap:.5em;letter-spacing:.065em;font-size:max(13px,4.6cqw);align-self:start;padding-top:5%;z-index:1}
-#waves {position:absolute;bottom:0;width:100%;stroke:var(--accent);stroke-width:.65;opacity:.28}
+#question.long {font-size:max(17px,8.1cqw)}
+#question.short {font-size:9.4cqw}
+#waves {position:absolute;bottom:0;width:100%;stroke:var(--accent);stroke-width:.65;opacity:.24}
 .actions {width:100%;gap:12px}
 #status {font-size:14px;letter-spacing:.11em;color:#375052}
+#status .deck-label {font-size:1.13em}
 #draw {min-width:240px;min-height:60px;font-size:18px}
 .tools {display:flex;align-items:center;justify-content:center;gap:16px}
 .tools button {
@@ -91,12 +92,10 @@ button:disabled {cursor:default}
 .expanded .table {padding:max(22px,env(safe-area-inset-top)) 0 max(20px,env(safe-area-inset-bottom));gap:26px}
 .expanded .space {padding:0}
 .expanded .pack {width:min(92vw,65dvh);aspect-ratio:4/5}
-.expanded .paper {grid-template-rows:18% 62% 20%;border-radius:4%/3.2%;padding-inline:8.5%}
-.expanded .paper-title {font-size:8.4cqw}
-.expanded #question {font-size:9cqw;line-height:1.48}
-.expanded #question.long {font-size:8.55cqw}
-.expanded #question.short {font-size:10.4cqw}
-.expanded .answer {padding-top:3%;font-size:4.3cqw}
+.expanded .paper {grid-template-rows:20% 59% 21%;border-radius:4%/3.2%;padding-inline:8.5%}
+.expanded #question {font-size:8.7cqw;line-height:1.62}
+.expanded #question.long {font-size:8.2cqw}
+.expanded #question.short {font-size:10cqw}
 .expanded #waves {bottom:-4%}
 .expanded #expand {background:#fffdf5eb;border-radius:40px;padding:0 22px}
 @media (min-aspect-ratio:11/10) {
@@ -106,7 +105,6 @@ button:disabled {cursor:default}
   .expanded .paper-title {font-size:4.6cqw}
   .expanded #question,.expanded #question.long {font-size:5.25cqw;line-height:1.52}
   .expanded #question.short {font-size:6.4cqw}
-  .expanded .answer {font-size:2.5cqw}
   .expanded #waves {bottom:-11%;opacity:.15}
 }
 
@@ -126,14 +124,14 @@ dialog>div button:last-child,.empty button {background:var(--ink);color:#fff}
 .history-item button {width:100%;text-align:left;padding:17px 3px;font-size:16px;letter-spacing:.035em}
 .history-item button:hover {color:var(--accent)}
 .history-item+.history-item {border-top:1px solid #15434124}
-.history-item small {display:block;color:var(--accent);font:500 21px/1.25 roman,serif;letter-spacing:.04em;margin-bottom:5px}
+.history-item .deck-label {display:flex;color:var(--accent);font-size:18px;margin-bottom:5px}
 .empty {padding:40px 0;text-align:center}
 .empty button {display:block;margin:24px auto 0}
 @media (max-width:800px), (max-aspect-ratio:10/12) {
   #play .brand {display:none}
   #play {background-size:auto,auto 120%;background-position:center,center top}
   .choices {gap:2px;padding:4px}
-  .deck-choice {min-width:min(21vw,100px);font-size:23px;min-height:46px}
+  .deck-choice {min-width:min(21vw,100px);font-size:clamp(15px,4.35vw,19px)}
   .space {padding:clamp(22px,4.4dvh,44px) 0 clamp(23px,3.7dvh,38px)}
   .pack {width:clamp(215px,min(77vw,63dvh - 173px),350px)}
   #draw {min-height:56px;min-width:212px}
@@ -150,7 +148,7 @@ dialog>div button:last-child,.empty button {background:var(--ink);color:#fff}
   .table {padding-bottom:6px}
   .space {padding:16px 0 13px}
   .pack {width:clamp(204px,min(74vw,65dvh - 164px),295px)}
-  .deck-choice {min-height:42px;font-size:21px}
+  .deck-choice {min-height:42px}
   .actions {gap:4px}
   #draw {min-height:46px;font-size:16px;min-width:198px}
   #status {font-size:12px}
@@ -161,7 +159,7 @@ dialog>div button:last-child,.empty button {background:var(--ink);color:#fff}
   #play .brand {display:none}
   .table {display:grid;grid-template-columns:45% 46%;grid-template-rows:auto auto;justify-items:center;align-content:center;gap:16px}
   .choices {grid-area:1/2}
-  .deck-choice {min-width:10.1vw}
+  .deck-choice {min-width:10.1vw;font-size:clamp(14px,2.2vw,18px)}
   .space {grid-area:1/1/3/2;padding:0}
   .pack {width:min(34vw,55dvh - 4px)}
   #question,#question.long {font-size:9.2cqw;line-height:1.45}

@@ -1,6 +1,6 @@
-@font-face{font-family:ming;src:url(assets/serif.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:hei;src:url(assets/sans.woff2) format('woff2');font-weight:600;font-display:swap}
-@font-face{font-family:hei;src:url(assets/text.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:ming;src:url(assets/serif.woff2?v=4) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:hei;src:url(assets/sans.woff2?v=4) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:hei;src:url(assets/text.woff2?v=4) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:hand;src:url(assets/script.woff2) format('woff2');font-display:swap}
 @font-face{font-family:roman;src:url(assets/display.woff2) format('woff2');font-weight:500;font-display:swap}
 :root {
@@ -47,8 +47,12 @@ h1,h2,h3,.brand {font:700 1em/1.4 var(--serif)}
 .brand img {width:1.76em;height:1.76em}
 #nav {margin-left:auto;display:flex;align-items:center;gap:clamp(25px,3.1vw,65px)}
 #nav a {position:relative;padding:7px 0;white-space:nowrap}
-.numerals {font:500 1.12em/1 roman,var(--serif);white-space:nowrap}
-#nav .numerals {margin-left:.15em}
+.deck-label {
+  display:inline-flex;align-items:center;gap:.32em;white-space:nowrap;
+  font:700 1em/1.3 var(--serif);letter-spacing:.07em;
+}
+.numerals {font:500 max(12px,.67em)/1 roman,serif;letter-spacing:.035em}
+#nav .deck-list {display:inline-flex;align-items:center;gap:.32em;vertical-align:middle;margin-left:.3em;font:500 14px/1 roman,serif}
 #nav a::after {content:"";position:absolute;bottom:2px;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .3s}
 #nav a:hover::after {transform:scaleX(1)}
 .history {
@@ -145,21 +149,22 @@ h2 {font-size:clamp(32px,3.4vw,55px);line-height:1.56;letter-spacing:.08em}
   transition:transform .5s cubic-bezier(.22,.8,.22,1)
 }
 .collection button:nth-child(even) .print {transform:perspective(770px) rotateY(-7deg) rotateZ(5deg)}
-.name,.paper-title {display:flex;align-items:center;justify-content:center;gap:.45em;font:500 36px/1.2 roman,serif;letter-spacing:.04em}
+.name,.paper-title {display:flex;align-items:center;justify-content:center;gap:.45em;font-size:clamp(23px,2.25vw,32px)}
 .name::before,.name::after,.paper-title::before,.paper-title::after {content:"";width:1.1em;border-top:1px solid #b48a42}
+.name .numerals,.paper-title .numerals {color:#895c23}
 .how {
   text-align:center;padding-top:112px;
   background:linear-gradient(#f9f8f1 0%,#f9f8f1cc 38%,transparent 80%,#033f45a8 100%),var(--sky) bottom center/100% 100% no-repeat;
 }
 .how .eyebrow {justify-content:center}
 .how .eyebrow::after {content:"";width:45px;border-top:1px solid currentColor}
-.how ol {counter-reset:step;list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:left;margin:68px auto}
-.how li {counter-increment:step;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:10px 20px;padding:0 11%}
+.how ul {list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);margin:68px auto}
+.how li {padding:0 10%}
 .how li+li {border-left:1px solid #103e4233}
-.how li::before {content:"0" counter(step);font:500 44px/.9 roman,serif;color:var(--gold);grid-row:span 2}
-h3 {font-size:24px;letter-spacing:.08em}
+h3 {font-size:24px;letter-spacing:.08em;margin-bottom:14px}
 .how p {font-size:15px}
-.how p span {white-space:nowrap}
+.how .deck-list {display:block}
+.how .deck-label {vertical-align:middle}
 .back-top,.round {display:grid;place-items:center;border-radius:50%;width:44px;height:44px;border:1px solid #103e4240}
 footer {position:relative;padding:146px 0 max(30px,env(safe-area-inset-bottom));color:#fffdf5;text-shadow:0 1px 5px #083b3e}
 footer a:first-child {font:700 18px/1.6 var(--serif);letter-spacing:.2em}
@@ -180,6 +185,12 @@ footer small {display:block;font:500 15px/1.5 roman,serif;letter-spacing:.065em;
   .collection {gap:4%}
   .how li {padding-inline:7%}
 }
+@media (min-width:801px) and (max-width:950px) and (min-aspect-ratio:10/12) {
+  #nav {gap:1.8vw}
+  #nav a[href="#decks"] {text-align:center}
+  #nav .deck-list {display:flex;gap:.22em;font-size:13px;letter-spacing:0;margin:1px 0 0}
+  #home .history {margin-left:2vw}
+}
 @media (max-width:800px), (max-aspect-ratio:10/12) {
   :root {--bar:calc(72px + env(safe-area-inset-top))}
   .topbar {width:90%;font-size:14px;padding-top:env(safe-area-inset-top);letter-spacing:.04em}
@@ -188,6 +199,7 @@ footer small {display:block;font:500 15px/1.5 roman,serif;letter-spacing:.065em;
   #nav {display:none;position:absolute;top:calc(100% - 5px);right:0;min-width:174px;background:#fbfaf3;padding:10px 22px;border-radius:18px;box-shadow:0 17px 40px #19382e29}
   #nav.open {display:grid;gap:0}
   #nav a {padding:12px 5px}
+  #nav .deck-list {display:flex;margin:5px 0 0;font-size:13px}
   #nav a+a {border-top:1px solid #123f4322}
   #menu {display:grid;justify-items:center;align-content:center;gap:6px;width:42px;height:44px;margin:0 -8px 0 8px}
   #menu span {height:1.6px;width:22px;border-radius:1px;background:currentColor;transition:transform .25s}
@@ -216,18 +228,17 @@ footer small {display:block;font:500 15px/1.5 roman,serif;letter-spacing:.065em;
   #decks {padding:64px 0 70px}
   .collection-title {display:block}
   .collection-title p {margin-top:12px}
-  .collection {grid-template-columns:1fr 1fr;gap:36px 8%;margin-top:44px}
+  .collection {grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 8%;margin-top:44px}
   .collection .print {width:80%;margin-bottom:26px}
-  .name {font-size:28px}
+  .name {font-size:clamp(21px,6.2vw,28px)}
   .how {padding-top:55px;background-size:auto 100%}
   footer {padding-top:148px}
   footer small {font-size:14px;letter-spacing:.045em}
   .back-top {bottom:112px}
-  .how ol {display:block;margin:26px auto 36px}
-  .how li {padding:17px 0;gap:6px 18px}
+  .how ul {display:block;margin:20px auto 28px}
+  .how li {padding:16px 0}
   .how li+li {border-left:none;border-top:1px solid #103e4233}
-  .how li::before {font-size:35px}
-  h3 {font-size:21px}
+  h3 {font-size:21px;margin-bottom:6px}
   .how p {font-size:14px;line-height:1.9}
 }
 @media (max-width:374px) {

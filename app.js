@@ -10,15 +10,15 @@
     {level:'III', art:'whale'},
     {level:'IV', art:'moon'}
   ];
-  const storageKey = 'amaibear.you-and-me.v2';
+  // Deck positions changed in v4. Leave previous sessions under their original key.
+  const storageKey = 'amaibear.you-and-me.v4';
   const today = () => new Date().toLocaleDateString('sv-SE');
   const deckOf = level => decks.find(d=>d.level===level);
-  const ruleOf = q => /^(每|大家|請大家|選一位)/u.test(q) ? '全部人一起回答' : '抽卡的人先答';
   let cards, deck, state, opener, retryAction, busy = false, current = null;
   let request, turn=0;
   const words = Intl.Segmenter && new Intl.Segmenter('zh-TW', {granularity:'word'});
   // Keep short phrases together when the browser splits them into individual characters.
-  const phrases = /(一響起|一飄過來|一聊起來|貼圖|道別|抽卡人|在場的人|叫你|能舉個|選了哪家店|那次|幫什麼忙|哪件事|哪一點|再聚|說完|「被照亮」)/u;
+  const phrases = /(「[^」]+」|一不留神|下課那十分鐘|哪一小段|哪張貼圖|哪句話|第一個念頭|拿起手機|熟悉的聲音|你最愛|哪部卡通|各忙各的|什麼事|很愛做的事|剛認識你的人|學來了|什麼樣的[人店]|捨不得丟|再上一堂課|回學校|哪位老師|哪段故事|什麼話|打從心底|讓你|你願意|當時的自己|重新開始|繼續走下去|讓自己|對自己|小習慣|自己的哪個|重要的人|今天的自己|你平常|表達愛)/u;
 
   function restore() {
     let raw;
@@ -47,7 +47,7 @@
     try { localStorage.setItem(storageKey,JSON.stringify(state)) } catch {}
   }
   function load() {
-    request ??= fetch('cards.json').then(r=>{
+    request ??= fetch('cards.json?v=4').then(r=>{
       if (!r.ok) throw new Error();
       return r.json();
     }).then(data=>{
@@ -103,11 +103,20 @@
     b.addEventListener('click',()=>ready(()=>openPlay(b.dataset.play)));
   });
   $('#leave').onclick = leave;
-  decks.forEach(d=>{
+  // Reuse the gallery labels everywhere, keeping the saved deck IDs unchanged.
+  decks.forEach((d,i)=>{
+    const button = $(`.collection [data-play="${d.level}"]`);
+    const label = button.querySelector('.deck-label');
+    d.title = label.textContent;
+    d.label = ()=>label.cloneNode(true);
+    button.setAttribute('aria-label',d.title);
+    $('#nav .deck-list').append(i?' / ':'',d.label());
+    $('#how .deck-list').append(i?'、':'',d.label());
     const choice = document.createElement('button');
     choice.className = 'deck-choice '+d.art;
     choice.dataset.level = d.level;
-    choice.textContent = d.level;
+    choice.setAttribute('aria-label',d.title);
+    choice.append(d.label());
     choice.onclick = ()=>{if (!busy && deck!==d) select(d)};
     $('.choices').append(choice);
     d.choice = choice;
@@ -132,34 +141,43 @@
     $('#history').disabled = busy;
     const next = left ? null : nextDeck();
     const status = $('#status');
-    if (left) {
-      const label = document.createElement('span');
-      label.className = 'numerals';
-      label.textContent = deck.level;
-      status.replaceChildren(label,`　·　剩 ${left} 張，共 ${deck.ids.length} 張`);
-    } else status.textContent = next ? '這疊聊完了，換一疊或重新洗牌' : '四疊都聊完了，謝謝你聽我說。';
-    $('#draw span').textContent = left ? (current===null?'抽一張':'下一張') : (next?'換一疊':'回首頁');
+    if (left) status.replaceChildren(deck.label(),`　·　剩 ${left} 張，共 ${deck.ids.length} 張`);
+    else if (next) status.replaceChildren(deck.label(),' 聊完了，換一疊或重新洗牌');
+    else status.textContent = '四疊都聊完了，謝謝你聽我說。';
+    const action = left ? (current===null?'抽一張':'下一張') : (next?'換一疊':'回首頁');
+    $('#draw span').textContent = action;
+    const target = left ? deck : next;
+    draw.setAttribute('aria-label',target ? `${action}，${target.title}` : action);
+  }
+  function renderQuestion(question, q) {
+    question.replaceChildren();
+    // Wrap at a pause first, then balance longer clauses without changing the source text.
+    for (const clause of q.match(/[^，]+，?/gu) || []) {
+      const line = document.createElement('span');
+      line.className = 'clause';
+      question.append(line);
+      if (!words) {
+        line.textContent = clause;
+        continue;
+      }
+      const addWord = text => {
+        const span = document.createElement('span');
+        span.textContent = text;
+        line.append(span);
+      };
+      clause.split(phrases).forEach((part,i)=>{
+        if (i%2) addWord(part);
+        else for (const {segment} of words.segment(part)) addWord(segment);
+      });
+    }
   }
   function face(id) {
     current = id;
     const q = cards[id]?.q || '';
     const question = $('#question');
-    question.replaceChildren();
-    // Preserve exact source text, but avoid cutting multi-character words between lines.
-    if (words) {
-      const addWord = text => {
-        const span = document.createElement('span');
-        span.textContent = text;
-        question.append(span);
-      };
-      q.split(phrases).forEach((part,i)=>{
-        if (i%2) addWord(part);
-        else for (const {segment} of words.segment(part)) addWord(segment);
-      });
-    } else question.textContent = q;
+    renderQuestion(question,q);
     question.className = q.length>24 ? 'long' : q.length<=14 ? 'short' : '';
-    $('#level').textContent = deck.level;
-    $('#rule').textContent = q ? ruleOf(q) : '';
+    $('#level').replaceChildren(deck.label());
     pack.classList.toggle('shown',!!q);
     paper.setAttribute('aria-hidden',String(!q));
     cover.setAttribute('aria-hidden',String(!!q));
@@ -167,6 +185,8 @@
   function select(selected, id = null) {
     deck = selected;
     state.level = deck.level;
+    cover.setAttribute('aria-label',`抽一張，${deck.title}`);
+    $('#shuffle').setAttribute('aria-label',`重新洗牌，${deck.title}`);
     save();
     pack.className = 'pack '+deck.art;
     if (id===null && !remaining().length) id = [...state.used].reverse().find(i=>cards[i].level===deck.level);
@@ -174,17 +194,16 @@
     update();
     if (!reduced.matches) {
       pack.animate([
-        {transform:'translate3d(0,7%,-115px) rotateY(-28deg) rotateZ(-7deg)',opacity:.3},
-        {transform:'translate3d(0,-1%,10px) rotateY(3deg) rotateZ(1deg)',offset:.74},
+        {transform:'translate3d(0,3%,-50px) rotateY(-14deg) rotateZ(-4deg)',opacity:.3},
         {transform:'none'}
       ],{duration:520,easing:'cubic-bezier(.24,.62,.28,1)'});
     }
   }
 
   // Keep the type as real text on the reverse face, even while rotating the solid.
-  async function move(element,frames,ms,easing='cubic-bezier(.33,0,.22,1)') {
+  async function move(element,frames,ms,easing='cubic-bezier(.33,0,.22,1)',delay=0) {
     if (reduced.matches) return;
-    const animation = element.animate(frames,{duration:ms,easing});
+    const animation = element.animate(frames,{duration:ms,easing,delay,fill:'backwards'});
     try { await animation.finished } catch {}
   }
   async function drawOne() {
@@ -199,9 +218,8 @@
     if (current!==null) {
       await move(card,[
         {transform:'rotateY(180deg)'},
-        {transform:'translate3d(-32%,-6%,76px) rotateZ(-10deg) rotateY(220deg)',offset:.6},
-        {transform:'translate3d(-66%,1%,15px) rotateZ(-14deg) rotateY(268deg)',opacity:0}
-      ],330);
+        {transform:'translate3d(-12%,-2%,18px) rotateZ(-4deg) rotateY(208deg)',opacity:0}
+      ],340,'ease-in-out');
     }
     if (turn!==active) return;
     const pool = remaining();
@@ -217,13 +235,18 @@
     state.used.push(id);
     save();
     face(id);
-    await move(card,[
-      {transform:'translate3d(0,0,1px) rotateY(0) rotateZ(-3deg)'},
-      {transform:'translate3d(8%,-7%,105px) rotateX(8deg) rotateY(28deg) rotateZ(6deg)',offset:.29},
-      {transform:'translate3d(4%,-5%,128px) rotateX(-6deg) rotateY(114deg) rotateZ(-3deg)',offset:.56},
-      {transform:'translate3d(-1%,1%,6px) rotateY(185deg) rotateZ(.8deg)',offset:.86},
-      {transform:'rotateY(180deg)'}
-    ],780,'cubic-bezier(.3,.08,.2,1)');
+    // Let the question appear as the paper settles, on every draw.
+    await Promise.all([
+      move(card,[
+        {transform:'translate3d(0,0,1px) rotateY(0) rotateZ(-3deg)'},
+        {transform:'translate3d(2%,-3%,56px) rotateY(90deg) rotateZ(-1deg)',offset:.5},
+        {transform:'translate3d(0,0,0) rotateY(180deg) rotateZ(0)'}
+      ],860,'ease-in-out'),
+      move($('#question'),[
+        {opacity:0,transform:'translateY(.22em)'},
+        {opacity:1,transform:'none'}
+      ],560,'ease-out',490)
+    ]);
     if (turn!==active) return;
     busy = false;
     update();
@@ -236,7 +259,7 @@
     lock();
   }
   function askShuffle() {
-    $('#reset-text').textContent = `「${deck.level}」會從頭開始抽。其他牌疊的進度和今天聊過的紀錄都會保留。`;
+    $('#reset-text').replaceChildren('「',deck.label(),'」會從頭開始抽。其他牌疊的進度和今天聊過的紀錄都會保留。');
     showModal(reset);
   }
   $('#shuffle').onclick = askShuffle;
@@ -282,9 +305,9 @@
       const item = document.createElement('li'), btn = document.createElement('button');
       const info = deckOf(cards[id].level);
       item.className = 'history-item '+info.art;
-      const name = document.createElement('small');
-      name.textContent = info.level;
-      btn.append(name,cards[id].q);
+      const prompt = document.createElement('span');
+      renderQuestion(prompt,cards[id].q);
+      btn.append(info.label(),prompt);
       btn.onclick = ()=>{journal.close();openPlay(info.level,id)};
       item.append(btn);
       list.append(item);
